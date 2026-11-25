@@ -242,6 +242,8 @@
     "Albin", "Maxime", "Damien", "Sandra",
     "Clément", "Sophia"
   ];
+  // Affichés et présents dans l'animation, mais jamais tirés
+  const JAMAIS = ["Damien", "Sandra"];
 
   const carte = document.getElementById("carte");
   const nomEl = document.getElementById("nom");
@@ -288,13 +290,14 @@
   }
 
   function lancer() {
-    let candidats = PRENOMS.map((_, k) => k);
+    const tirables = PRENOMS.map((_, k) => k).filter(k => !JAMAIS.includes(PRENOMS[k]));
+    let candidats = tirables;
     if (exclure.checked) {
       candidats = candidats.filter(k => !deja.has(k));
       if (candidats.length === 0) {
         deja.clear();
         majGrise();
-        candidats = PRENOMS.map((_, k) => k);
+        candidats = tirables;
       }
     }
     const cible = candidats[tirage(candidats.length)];
