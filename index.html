@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quel Sales es-tu ?</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700;800&family=Dancing+Script:wght@500;700&display=swap">
+<style>
+  /* Layout : une seule scène centrée façon slide CS Académie — titre, carte profil, rangée des 6 profils, gros bouton. */
+  :root {
+    --rose: #F7E8EE;
+    --rose-fonce: #EFD3DE;
+    --turquoise: #4FC6BC;
+    --turquoise-fonce: #2FA89E;
+    --rouge: #E2493B;
+    --noir: #1E1E1E;
+    --gris: #55525A;
+    --blanc: #FFFFFF;
+    --f-titre: "Open Sans", Calibri, "Segoe UI", Arial, sans-serif;
+    --f-script: "Dancing Script", "Brush Script MT", cursive;
+    color-scheme: light;
+  }
+  html, body { height: 100%; }
+  body {
+    background: var(--rose);
+    color: var(--noir);
+    font-family: var(--f-titre);
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    padding-block: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .scene {
+    flex: 1;
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(18px, 3vh, 28px);
+    padding-block: clamp(20px, 5vh, 48px) 16px;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.7rem, 4.6vw, 2.6rem);
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    text-align: center;
+    text-wrap: balance;
+  }
+  .sous-titre {
+    margin: -10px 0 0;
+    font-family: var(--f-script);
+    font-size: clamp(1.25rem, 3vw, 1.6rem);
+    color: var(--gris);
+    text-align: center;
+  }
+
+  /* Carte profil */
+  .carte {
+    position: relative;
+    width: 100%;
+    max-width: 620px;
+    min-height: 290px;
+    background: var(--blanc);
+    border-radius: 6px;
+    box-shadow: 0 14px 40px -18px rgba(90, 40, 60, .35);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .carte::before {
+    content: "";
+    display: block;
+    height: 10px;
+    background: var(--turquoise);
+    transition: background .3s;
+  }
+  .carte.fini::before { background: var(--rouge); }
+  .carte-corps {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    gap: 14px;
+    padding: 28px clamp(18px, 5vw, 44px) 32px;
+  }
+  .nom {
+    margin: 0;
+    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-weight: 800;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+  .citation {
+    margin: 0;
+    font-family: var(--f-script);
+    font-weight: 700;
+    font-size: clamp(1.35rem, 3.6vw, 1.8rem);
+    line-height: 1.25;
+    color: var(--gris);
+    text-wrap: balance;
+  }
+  .motive {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 6px;
+  }
+  .chevron {
+    display: inline-block;
+    background: var(--rouge);
+    color: var(--blanc);
+    font-weight: 700;
+    font-size: .95rem;
+    padding: 7px 26px 7px 22px;
+    clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 50%, calc(100% - 14px) 100%, 0 100%, 12px 50%);
+  }
+  .motive p {
+    margin: 0;
+    font-size: clamp(1.05rem, 2.6vw, 1.2rem);
+    line-height: 1.5;
+    max-width: 44ch;
+  }
+  .attente .nom { font-size: clamp(3.5rem, 12vw, 5rem); color: var(--turquoise); }
+  .roule .nom, .roule .citation { animation: flash .09s linear; }
+  @keyframes flash { from { opacity: .35; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+  .fini .carte-corps { animation: pop .5s cubic-bezier(.2, 1.4, .4, 1); }
+  @keyframes pop { from { transform: scale(.94); } to { transform: scale(1); } }
+
+  /* Rangée des 6 profils */
+  .profils {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    max-width: 720px;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .profils li {
+    font-size: .88rem;
+    font-weight: 600;
+    text-align: center;
+    padding: 9px 6px;
+    border-radius: 4px;
+    background: var(--rose-fonce);
+    color: var(--gris);
+    transition: background .08s, color .08s, transform .08s;
+  }
+  .profils li.actif {
+    background: var(--noir);
+    color: var(--blanc);
+    transform: translateY(-2px);
+  }
+  .profils li.gagnant {
+    background: var(--rouge);
+    color: var(--blanc);
+  }
+
+  /* Bouton */
+  .bouton {
+    font-family: var(--f-titre);
+    font-size: clamp(1.15rem, 3.2vw, 1.4rem);
+    font-weight: 800;
+    color: var(--blanc);
+    background: var(--turquoise);
+    border: 0;
+    border-radius: 999px;
+    padding: 20px 46px;
+    cursor: pointer;
+    box-shadow: 0 6px 0 var(--turquoise-fonce);
+    transition: transform .1s, box-shadow .1s, background .2s;
+  }
+  .bouton:hover { background: #45BDB3; }
+  .bouton:active { transform: translateY(4px); box-shadow: 0 2px 0 var(--turquoise-fonce); }
+  .bouton:focus-visible { outline: 3px solid var(--noir); outline-offset: 4px; }
+  .bouton:disabled { cursor: default; opacity: .6; transform: none; box-shadow: 0 6px 0 var(--turquoise-fonce); }
+
+  footer {
+    width: 100%;
+    max-width: 880px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-block: 14px 18px;
+    font-size: .85rem;
+    font-weight: 700;
+  }
+  .logo { display: flex; align-items: center; gap: 6px; font-size: 1rem; }
+  .logo b {
+    background: var(--noir);
+    color: var(--blanc);
+    font-weight: 800;
+    padding: 3px 5px;
+    font-size: .9rem;
+    letter-spacing: -.02em;
+  }
+
+  @media (max-width: 520px) {
+    .profils { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .bouton { width: 100%; padding: 18px 20px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .roule .nom, .roule .citation, .fini .carte-corps { animation: none; }
+  }
+</style>
+<style>*,*::before,*::after{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+
+<main class="scene">
+  <h1>Quel Sales vas-tu incarner ?</h1>
+  <p class="sous-titre">Appuie, et joue le jeu à fond.</p>
+
+  <section class="carte attente" id="carte" aria-live="polite">
+    <div class="carte-corps">
+      <p class="nom" id="nom">?</p>
+      <p class="citation" id="citation">6 profils possibles, un seul pour toi.</p>
+      <div class="motive" id="motive" hidden>
+        <span class="chevron">Ce qui le motive</span>
+        <p id="description"></p>
+      </div>
+    </div>
+  </section>
+
+  <ul class="profils" id="profils" aria-hidden="true"></ul>
+
+  <button class="bouton" id="bouton" type="button">Définir mon profil</button>
+</main>
+
+<footer>
+  <span class="logo"><b>CS</b> Académie</span>
+  <span>cs-academie.fr</span>
+</footer>
+
+<script>
+  const PROFILS = [
+    { nom: "Le chasseur de gros deals", citation: "Si c'est petit, ça attendra !", motive: "Le gros montant, le temps bien rentabilisé." },
+    { nom: "Le rassasié", citation: "J'ai fait mon année, on voit ça en janvier !", motive: "Ses objectifs : déjà atteints, ou le calendrier." },
+    { nom: "Le gardien de compte", citation: "Je connais ce client, ce n'est pas le bon moment.", motive: "Sa relation et son plan de compte." },
+    { nom: "Le débordé", citation: "Je n'ai pas le temps, relance-moi plus tard.", motive: "L'urgence du jour, ne pas se disperser." },
+    { nom: "Le sceptique", citation: "Ce n'est pas assez qualifié !", motive: "Un pipeline fiable, ne pas perdre de temps." },
+    { nom: "Le relationnel", citation: "Appelle-moi, on en parle !", motive: "L'affinité : très réactif avec ceux qu'il apprécie." }
+  ];
+
+  const carte = document.getElementById("carte");
+  const nomEl = document.getElementById("nom");
+  const citationEl = document.getElementById("citation");
+  const motiveEl = document.getElementById("motive");
+  const descEl = document.getElementById("description");
+  const bouton = document.getElementById("bouton");
+  const liste = document.getElementById("profils");
+
+  const puces = PROFILS.map(p => {
+    const li = document.createElement("li");
+    li.textContent = p.nom;
+    liste.appendChild(li);
+    return li;
+  });
+
+  // Tirage uniforme via le générateur cryptographique du navigateur
+  function tirage(n) {
+    const max = Math.floor(0x100000000 / n) * n;
+    const buf = new Uint32Array(1);
+    let x;
+    do { crypto.getRandomValues(buf); x = buf[0]; } while (x >= max);
+    return x % n;
+  }
+
+  let position = tirage(PROFILS.length);
+  const reduit = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function afficher(i, final) {
+    const p = PROFILS[i];
+    nomEl.textContent = p.nom;
+    citationEl.textContent = p.citation;
+    puces.forEach((li, k) => {
+      li.classList.toggle("actif", k === i && !final);
+      li.classList.toggle("gagnant", k === i && final);
+    });
+    // relance l'animation de défilement
+    nomEl.style.animation = "none"; citationEl.style.animation = "none";
+    void nomEl.offsetWidth;
+    nomEl.style.animation = ""; citationEl.style.animation = "";
+  }
+
+  function lancer() {
+    const n = PROFILS.length;
+    const cible = tirage(n);
+    const tours = reduit ? 1 : 5;
+    const pas = tours * n + ((cible - position + n) % n) || n;
+
+    bouton.disabled = true;
+    bouton.textContent = "Ça tourne…";
+    motiveEl.hidden = true;
+    carte.classList.remove("attente", "fini");
+    carte.classList.add("roule");
+
+    let i = 0;
+    const etape = () => {
+      i++;
+      position = (position + 1) % n;
+      const dernier = i >= pas;
+      afficher(position, false);
+      if (!dernier) {
+        const t = i / pas;
+        const delai = 45 + 520 * Math.pow(t, 3); // rapide puis ralentit
+        setTimeout(etape, delai);
+      } else {
+        setTimeout(() => terminer(position), 350);
+      }
+    };
+    etape();
+  }
+
+  function terminer(i) {
+    afficher(i, true);
+    descEl.textContent = PROFILS[i].motive;
+    motiveEl.hidden = false;
+    carte.classList.remove("roule");
+    carte.classList.add("fini");
+    bouton.disabled = false;
+    bouton.textContent = "Rejouer";
+  }
+
+  bouton.addEventListener("click", lancer);
+</script>
+</body>
+</html>
